@@ -237,18 +237,21 @@ onBeforeUnmount(() => {
 }
 
 .nav-section-label {
-  padding: 14px 16px 6px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: #4D6D90;
+  padding: 18px 16px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #6B90B6;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.14);
 }
 
 .nav-menu {
   flex: 1;
-  padding: 6px 8px;
+  padding: 14px 10px 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 8px;
   overflow-y: auto;
 }
 
@@ -256,13 +259,15 @@ onBeforeUnmount(() => {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+  max-height: 64px;
   gap: 11px;
-  padding: 10px 12px;
+  padding: 12px 13px;
   border-radius: 3px;
   border: 1px solid transparent;
   color: #9BB7D4;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   transition: all 0.16s ease;
   overflow: hidden;
