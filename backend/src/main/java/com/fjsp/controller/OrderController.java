@@ -21,9 +21,10 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/orders")
 public class OrderController {
     private static final String[] SAMPLE_CUSTOMERS = {
-            "华东机器人装备集团", "新松自动化装备", "汇川精密驱动科技",
-            "三一液压控制系统", "中航精密结构件公司", "大族视觉传感科技",
-            "埃斯顿智能制造", "中联重科传动部"
+            "华东精密传动仿真客户", "江南航空零部件示范厂", "宁工智造装备仿真中心",
+            "长三角新能源汽车电驱仿真厂", "中航液压伺服模拟客户", "苏南工业机器人关节仿真厂",
+            "钱塘精密机床功能部件示范线", "沪宁高端流体机械仿真中心", "江淮智能减速装备模拟客户",
+            "太湖精密传动检测示范基地"
     };
 
     private final ProductionOrderMapper orderMapper;
