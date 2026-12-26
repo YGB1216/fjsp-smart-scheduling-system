@@ -1,0 +1,156 @@
+-- H2 (MySQL Compatibility Mode) Schema mirroring sql/schema.sql
+
+CREATE TABLE IF NOT EXISTS sys_user (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(64) NOT NULL UNIQUE,
+  password_hash VARCHAR(128) NOT NULL,
+  real_name VARCHAR(64) NOT NULL,
+  role VARCHAR(32) NOT NULL,
+  department VARCHAR(64) DEFAULT '智能制造中心',
+  email VARCHAR(128) DEFAULT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS workshop (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(32) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  manager VARCHAR(64) DEFAULT NULL,
+  shift_start VARCHAR(16) NOT NULL DEFAULT '08:00',
+  shift_end VARCHAR(16) NOT NULL DEFAULT '20:00',
+  description VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS machine (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  workshop_id BIGINT NOT NULL,
+  code VARCHAR(32) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  machine_type VARCHAR(64) NOT NULL,
+  production_line VARCHAR(64) DEFAULT '柔性加工一线',
+  work_shift VARCHAR(64) DEFAULT '08:00-20:00',
+  status VARCHAR(24) NOT NULL DEFAULT 'NORMAL',
+  hourly_cost DECIMAL(10,2) DEFAULT 120.00,
+  benchmark_tag VARCHAR(32) DEFAULT 'DEFAULT',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uk_machine_code_tag UNIQUE (code, benchmark_tag)
+);
+
+CREATE TABLE IF NOT EXISTS machine_unavailable_window (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  machine_id BIGINT NOT NULL,
+  start_time DOUBLE NOT NULL,
+  end_time DOUBLE NOT NULL,
+  window_type VARCHAR(24) NOT NULL DEFAULT 'MAINTENANCE',
+  reason VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS job_template (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(64) NOT NULL,
+  name VARCHAR(128) NOT NULL,
+  benchmark_source VARCHAR(32) NOT NULL DEFAULT 'CUSTOM',
+  description VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uk_job_code_source UNIQUE (code, benchmark_source)
+);
+
+CREATE TABLE IF NOT EXISTS process_operation (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  job_template_id BIGINT NOT NULL,
+  op_index INT NOT NULL,
+  op_code VARCHAR(64) NOT NULL,
+  op_name VARCHAR(128) NOT NULL,
+  candidate_machines_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS production_order (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  order_no VARCHAR(64) NOT NULL UNIQUE,
+  customer_name VARCHAR(128) DEFAULT '内部仿真客户',
+  job_template_id BIGINT NOT NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  release_time DOUBLE NOT NULL DEFAULT 0,
+  due_date DOUBLE NOT NULL,
+  priority VARCHAR(16) NOT NULL DEFAULT 'NORMAL',
+  priority_weight DOUBLE NOT NULL DEFAULT 1.0,
+  status VARCHAR(24) NOT NULL DEFAULT 'PENDING',
+  benchmark_tag VARCHAR(32) NOT NULL DEFAULT 'DEFAULT',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS schedule_plan (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  plan_code VARCHAR(64) NOT NULL UNIQUE,
+  plan_name VARCHAR(128) NOT NULL,
+  plan_type VARCHAR(24) NOT NULL DEFAULT 'STATIC',
+  algorithm VARCHAR(32) NOT NULL,
+  benchmark_tag VARCHAR(32) DEFAULT 'DEFAULT',
+  parent_plan_id BIGINT DEFAULT NULL,
+  makespan DOUBLE NOT NULL DEFAULT 0,
+  total_tardiness DOUBLE NOT NULL DEFAULT 0,
+  machine_utilization DOUBLE NOT NULL DEFAULT 0,
+  load_std_dev DOUBLE NOT NULL DEFAULT 0,
+  disruption_rate DOUBLE NOT NULL DEFAULT 0,
+  weighted_objective DOUBLE NOT NULL DEFAULT 0,
+  solve_time_ms DOUBLE NOT NULL DEFAULT 0,
+  params_json TEXT,
+  convergence_json CLOB,
+  status VARCHAR(24) NOT NULL DEFAULT 'ACTIVE',
+  created_by VARCHAR(64) DEFAULT 'system',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS schedule_task (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  plan_id BIGINT NOT NULL,
+  order_id BIGINT DEFAULT NULL,
+  order_no VARCHAR(64) NOT NULL,
+  job_code VARCHAR(64) NOT NULL,
+  op_index INT NOT NULL,
+  op_name VARCHAR(128) DEFAULT NULL,
+  machine_id BIGINT DEFAULT NULL,
+  machine_code VARCHAR(32) NOT NULL,
+  start_time DOUBLE NOT NULL,
+  end_time DOUBLE NOT NULL,
+  proc_time DOUBLE NOT NULL,
+  priority_weight DOUBLE NOT NULL DEFAULT 1.0,
+  due_date DOUBLE NOT NULL DEFAULT 0,
+  locked TINYINT NOT NULL DEFAULT 0,
+  changed_flag TINYINT NOT NULL DEFAULT 0,
+  prev_machine_code VARCHAR(32) DEFAULT NULL,
+  prev_start_time DOUBLE DEFAULT NULL,
+  candidate_machines_json TEXT
+);
+
+CREATE TABLE IF NOT EXISTS disturbance_event (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  event_code VARCHAR(64) NOT NULL,
+  source_plan_id BIGINT NOT NULL,
+  new_plan_id BIGINT DEFAULT NULL,
+  global_plan_id BIGINT DEFAULT NULL,
+  event_type VARCHAR(32) NOT NULL,
+  trigger_time DOUBLE NOT NULL,
+  target_machine_code VARCHAR(32) DEFAULT NULL,
+  target_order_no VARCHAR(64) DEFAULT NULL,
+  target_op_index INT DEFAULT NULL,
+  payload_json TEXT,
+  description VARCHAR(255) DEFAULT NULL,
+  local_metrics_json TEXT,
+  global_metrics_json TEXT,
+  created_by VARCHAR(64) DEFAULT 'system',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(64) NOT NULL,
+  role VARCHAR(32) DEFAULT NULL,
+  action VARCHAR(64) NOT NULL,
+  target VARCHAR(128) DEFAULT NULL,
+  detail VARCHAR(512) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

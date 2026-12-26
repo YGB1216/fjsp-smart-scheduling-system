@@ -1,0 +1,16 @@
+# MySQL 8.0 生产/答辩标准配置 Profile
+# 启动方式: java -jar target/fjsp-scheduling-backend-1.0.0.jar --spring.profiles.active=mysql
+# 或修改 application.yml 中 spring.profiles.active: mysql
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB:fjsp_scheduling}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root123}
+  sql:
+    init:
+      mode: never
+  h2:
+    console:
+      enabled: false
